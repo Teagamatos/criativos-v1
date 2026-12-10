@@ -67,9 +67,19 @@ async def _escolher_foto(vaga: dict) -> tuple[bytes, rosto.Rosto, str]:
     escolhida = sorteio.escolher_foto(pool, notas)
     if not escolhida.get("rosto"):
         raise RuntimeError("nenhuma foto do banco atende aos critérios da capa (rosto, cor, enquadramento)")
-    dados = await asyncio.to_thread(rosto._baixar_bytes, escolhida["url"])
+    dados = await asyncio.to_thread(_baixar_hd, escolhida)
     log.info("foto escolhida: %s (nota %s)", escolhida["id"], (notas or {}).get(escolhida["id"]))
     return dados, escolhida["rosto"], escolhida["id"]
+
+
+def _baixar_hd(escolhida: dict) -> bytes:
+    """Foto final em alta: a capa tem 2200px e a de 1080px do banco ficava pixelada."""
+    if escolhida.get("url_hd"):
+        try:
+            return rosto._baixar_bytes(escolhida["url_hd"])
+        except Exception as err:  # noqa: BLE001 — cai pra versão normal
+            log.warning("foto em alta falhou (%s), usando a normal", err)
+    return rosto._baixar_bytes(escolhida["url"])
 
 
 async def processar(dados: dict) -> None:

@@ -47,7 +47,7 @@ def _enquadrar(img: np.ndarray, r: rosto.Rosto) -> tuple[np.ndarray, float, floa
     enquadrada e (cx, cy, largura) do rosto em px da capa."""
     h, w = img.shape[:2]
     s, _ = foto_mod.plano(r, w, h)
-    img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LANCZOS4)
     x0 = round(r.cx * w * s - foto_mod.ALVO_CX)
     y0 = round(r.cy * h * s - foto_mod.ALVO_CY)
     pad = [max(0, -y0), max(0, y0 + H - img.shape[0]), max(0, -x0), max(0, x0 + W - img.shape[1])]
@@ -116,7 +116,7 @@ def montar(foto_bytes: bytes, r: rosto.Rosto) -> str:
     a = frente[..., 3:4] / 255.0
     out = out * (1 - a) + frente[..., :3] * a
 
-    ok, buf = cv2.imencode(".jpg", out.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 88])
+    ok, buf = cv2.imencode(".jpg", out.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
     if not ok:
         raise RuntimeError("falha ao codificar a capa")
     return "data:image/jpeg;base64," + base64.b64encode(buf).decode()

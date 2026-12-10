@@ -28,7 +28,8 @@ def buscar_fotos(query: str, per_page: int = 20) -> list[dict]:
     """Retorna [{'id', 'url', 'thumb'}, ...] para a query dada (orientação retrato).
 
     'url' (large2x) é a foto final usada no render; 'thumb' (medium, menor e
-    mais rápida de baixar) é usada só pra detecção de rosto (rosto.py).
+    mais rápida de baixar) é usada só pra detecção de rosto (rosto.py);
+    'url_hd' (original reduzida a 2600px) é usada quando a capa precisa de mais resolução.
     """
     r = httpx.get(
         _URL,
@@ -38,4 +39,13 @@ def buscar_fotos(query: str, per_page: int = 20) -> list[dict]:
     )
     r.raise_for_status()
     fotos = r.json().get("photos", [])
-    return [{"id": str(f["id"]), "url": f["src"]["large2x"], "thumb": f["src"]["medium"]} for f in fotos]
+    return [
+        {
+            "id": str(f["id"]),
+            "url": f["src"]["large2x"],
+            "thumb": f["src"]["medium"],
+            # versão em alta (lado maior ~2600px) pra capas grandes (Foursales)
+            "url_hd": f["src"]["original"] + "?auto=compress&cs=tinysrgb&w=2600",
+        }
+        for f in fotos
+    ]

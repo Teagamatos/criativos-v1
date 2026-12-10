@@ -49,7 +49,7 @@ _RETRY = dict(
 
 @retry(**_RETRY)
 def _baixar_bytes(url: str) -> bytes:
-    r = httpx.get(url, timeout=12)
+    r = httpx.get(url, timeout=25)
     r.raise_for_status()
     return r.content
 
